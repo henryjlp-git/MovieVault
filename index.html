@@ -156,6 +156,7 @@ async function openMovie(id) {
   const revs = revRes.data || [];
   const mine = session && revs.find(r => r.user_id === session.user.id);
   const inList = session ? await listState(id) : {};
+  const myLists = session ? ((await db.from('lists').select('list_id, name').eq('user_id', session.user.id).eq('kind', 'custom')).data || []) : [];
 
   const form = (session && mine) ? '' : session
     ? `<h3>Write a review</h3>
@@ -179,7 +180,8 @@ async function openMovie(id) {
         </div>
         ${session ? `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
           <button onclick="toggleList('watchlist')">${inList.watchlist ? '✓ On watchlist' : '+ Watchlist'}</button>
-          <button onclick="toggleList('favorites')">${inList.favorites ? '♥ Favorited' : '♡ Favorite'}</button></div><p id="listMsg" class="err"></p>` : ''}
+          <button onclick="toggleList('favorites')">${inList.favorites ? '♥ Favorited' : '♡ Favorite'}</button>
+          ${myLists.length ? `<select id="addListSel" style="padding:8px"><option value="">Add to a list…</option>${myLists.map(l => `<option value="${l.list_id}">${esc(l.name)}</option>`).join('')}</select><button onclick="addToCustomList()">Add</button>` : ''}</div><p id="listMsg" class="err"></p>` : ''}
         <p>${esc(movieRes.data?.plot || '')}</p>
       </div>
     </div>
@@ -252,7 +254,7 @@ async function toggleList(kind) {
 }
 async function openLists() {
   $('listsBody').innerHTML = '<p class="mute">Loading…</p>';
-  $('listsDlg').showModal();
+  if (!$('listsDlg').open) $('listsDlg').showModal();
   const ids = await systemLists();
   if (!Object.keys(ids).length) { $('listsBody').innerHTML = '<p class="mute">No lists found yet.</p>'; return; }
   const { data } = await db.from('list_items').select('list_id, movie_id, added_at').in('list_id', Object.values(ids)).order('added_at', { ascending: false });
@@ -260,7 +262,79 @@ async function openLists() {
     const items = (data || []).filter(i => i.list_id === ids[kind]).map(i => movies.find(m => m.movie_id === i.movie_id)).filter(Boolean);
     return `<h3>${title}</h3>` + (items.length ? items.map(m => `<div class="review"><a href="#" style="color:var(--accent)" onclick="$('listsDlg').close();openMovie(${m.movie_id});return false">${esc(m.title)}</a> <span class="mute">${year(m.release_date)}</span></div>`).join('') : '<p class="mute">Nothing here yet.</p>');
   };
-  $('listsBody').innerHTML = block('Watchlist', 'watchlist') + block('Favorites', 'favorites');
+  const [mineRes, pubRes] = await Promise.all([
+    db.from('lists').select('list_id, name, is_public, user_id').eq('user_id', session.user.id).eq('kind', 'custom').order('created_at', { ascending: false }),
+    db.from('lists').select('list_id, name, user_id').eq('kind', 'custom').eq('is_public', true).neq('user_id', session.user.id).order('created_at', { ascending: false }).limit(10)
+  ]);
+  const mine = mineRes.data || [];
+  const mineItems = mine.length ? (await db.from('list_items').select('list_id, movie_id').in('list_id', mine.map(l => l.list_id))).data || [] : [];
+  const myHtml = mine.length ? mine.map(l => {
+    const ms = mineItems.filter(i => i.list_id === l.list_id).map(i => movies.find(m => m.movie_id === i.movie_id)).filter(Boolean);
+    return `<div class="review"><b>${esc(l.name)}</b>
+      <label class="mute"><input type="checkbox" style="width:auto" ${l.is_public ? 'checked' : ''} onchange="setPublic(${l.list_id}, this.checked)"> Public</label>
+      <button onclick="deleteList(${l.list_id})">Delete list</button>
+      <div>${ms.length ? ms.map(m => `${esc(m.title)} <a href="#" class="mute" onclick="removeFromList(${l.list_id},${m.movie_id});return false">✕</a>`).join(' · ') : '<span class="mute">Empty. Add movies from the movie page.</span>'}</div></div>`;
+  }).join('') : '<p class="mute">No custom lists yet.</p>';
+  $('listsBody').innerHTML = block('Watchlist', 'watchlist') + block('Favorites', 'favorites') + `
+    <h3>My custom lists</h3>
+    <div style="display:flex;gap:8px;align-items:center"><input id="newListName" class="field" maxlength="100" placeholder="New list name" style="margin:0">
+      <label class="mute" style="white-space:nowrap"><input id="newListPublic" type="checkbox" style="width:auto"> Public</label>
+      <button class="primary" onclick="createList()">Create</button></div>
+    <p id="lMsg" class="err"></p>
+    ${myHtml}
+    <h3>Public lists from other users</h3>
+    ${await publicListsHtml(pubRes.data || [])}`;
+}
+
+// ---------- Custom and public lists ----------
+function closeAll() { ['friendsDlg', 'listsDlg'].forEach(id => $(id).close()); }
+
+async function publicListsHtml(listRows) {
+  if (!listRows.length) return '<p class="mute">None yet.</p>';
+  const [it, us] = await Promise.all([
+    db.from('list_items').select('list_id, movie_id').in('list_id', listRows.map(l => l.list_id)),
+    db.from('users').select('user_id, username').in('user_id', [...new Set(listRows.map(l => l.user_id))])
+  ]);
+  const who = Object.fromEntries((us.data || []).map(u => [u.user_id, u.username]));
+  return listRows.map(l => {
+    const ms = (it.data || []).filter(i => i.list_id === l.list_id).map(i => movies.find(m => m.movie_id === i.movie_id)).filter(Boolean);
+    return `<div class="review"><b>${esc(l.name)}</b> <span class="mute">by ${esc(who[l.user_id] || 'Unknown')}</span>
+      <div>${ms.length ? ms.map(m => `<a href="#" style="color:var(--accent)" onclick="closeAll();openMovie(${m.movie_id});return false">${esc(m.title)}</a>`).join(', ') : '<span class="mute">Empty</span>'}</div></div>`;
+  }).join('');
+}
+
+async function createList() {
+  const name = $('newListName').value.trim();
+  if (!name) { $('lMsg').textContent = 'Give the list a name.'; return; }
+  const { error } = await db.from('lists').insert({ user_id: session.user.id, name, kind: 'custom', is_public: $('newListPublic').checked });
+  if (error) { $('lMsg').textContent = error.message; return; }
+  openLists();
+}
+
+async function setPublic(listId, isPublic) {
+  const { error } = await db.from('lists').update({ is_public: isPublic }).eq('list_id', listId);
+  if (error) $('lMsg').textContent = error.message;
+}
+
+async function deleteList(listId) {
+  if (!confirm('Delete this list?')) return;
+  const { error } = await db.from('lists').delete().eq('list_id', listId);
+  if (error) { $('lMsg').textContent = error.message; return; }
+  openLists();
+}
+
+async function removeFromList(listId, movieId) {
+  const { error } = await db.from('list_items').delete().eq('list_id', listId).eq('movie_id', movieId);
+  if (error) { $('lMsg').textContent = error.message; return; }
+  openLists();
+}
+
+async function addToCustomList() {
+  const id = Number($('addListSel').value);
+  if (!id) return;
+  const { error } = await db.from('list_items').insert({ list_id: id, movie_id: currentId });
+  $('listMsg').className = error ? 'err' : 'mute';
+  $('listMsg').textContent = error ? (error.code === '23505' ? 'Already in that list.' : error.message) : 'Added to your list.';
 }
 
 // ---------- Friends ----------
@@ -289,6 +363,9 @@ async function renderFriends() {
   const incoming = rows.filter(r => r.status === 'pending' && r.addressee_id === me);
   const sent = rows.filter(r => r.status === 'pending' && r.requester_id === me);
   const friends = rows.filter(r => r.status === 'accepted');
+  const friendIds = friends.map(other);
+  const fl = friendIds.length ? ((await db.from('lists').select('list_id, name, user_id').in('user_id', friendIds).eq('is_public', true).order('created_at', { ascending: false })).data || []) : [];
+  const flHtml = await publicListsHtml(fl);
   const section = (title, list, fn) => `<h3>${title}</h3>` + (list.length ? list.map(fn).join('') : '<p class="mute">None yet.</p>');
   $('friendsBody').innerHTML = `
     <h3>Add a friend</h3>
@@ -302,6 +379,8 @@ async function renderFriends() {
       <button onclick="${rm(r)}">Cancel</button></div>`)}
     ${section('Friends', friends, r => `<div class="review"><b>${nm(r)}</b>
       <button onclick="${rm(r)}">Remove</button></div>`)}
+    <h3>Friends' public lists</h3>
+    ${flHtml}
     <h3>Friends' recent reviews</h3>
     ${(feed.data || []).length ? feed.data.map(f => `<div class="review"><b>${esc(f.username)}</b> rated
       <a href="#" style="color:var(--accent)" onclick="$('friendsDlg').close();openMovie(${f.movie_id});return false">${esc(f.title)}</a>
