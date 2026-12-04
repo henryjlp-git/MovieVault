@@ -71,9 +71,12 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   <button id="aSwitch" onclick="toggleAuth()">Need an account? Sign up</button>
 </dialog>
 
+<dialog id="listsDlg"><button class="close" onclick="listsDlg.close()">✕</button><h2 style="margin-top:0">My lists</h2><div id="listsBody"></div></dialog>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-
+// ====== 1. PASTE YOUR VALUES (Supabase: Project Settings -> API) ======
+// Use the anon PUBLIC key. NEVER put the service_role key or DB password here.
 const SUPABASE_URL = 'https://kpourqgzkiumsgcoafgc.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtwb3VycWd6a2l1bXNnY29hZmdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3MjE5MDQsImV4cCI6MjEwNjI5NzkwNH0.Ku3SphR68ZQtSF0hEQ6aewWJdL9udY5cY5ca6AP5qqs';
 // =====================================================================
@@ -146,11 +149,13 @@ async function openMovie(id) {
 
   const [movieRes, revRes] = await Promise.all([
     db.from('movies').select('plot').eq('movie_id', id).single(),
-    db.from('reviews').select('stars, body, created_at, users(username)').eq('movie_id', id).order('created_at', { ascending: false })
+    db.from('reviews').select('review_id, user_id, stars, body, created_at, users(username), review_updates(stars, reason, created_at)').eq('movie_id', id).order('created_at', { ascending: false })
   ]);
   const revs = revRes.data || [];
+  const mine = session && revs.find(r => r.user_id === session.user.id);
+  const inList = session ? await listState(id) : {};
 
-  const form = session
+  const form = (session && mine) ? '' : session
     ? `<h3>Write a review</h3>
        <select id="rStars" class="field">${[10,9,8,7,6,5,4,3,2,1].map(n => `<option value="${n}">${n} / 10</option>`).join('')}</select>
        <textarea id="rBody" class="field" rows="3" maxlength="2000" placeholder="What did you think?"></textarea>
@@ -167,16 +172,17 @@ async function openMovie(id) {
         <div class="badges">
           ${m.imdb_score != null ? `<span class="badge">⭐ IMDb ${m.imdb_score}/10</span>` : ''}
           ${m.rt_score != null ? `<span class="badge">🍅 Rotten Tomatoes ${m.rt_score}%</span>` : ''}
+          ${m.meta_score != null ? `<span class="badge">Metacritic ${m.meta_score}</span>` : ''}
           <span class="badge">👥 ${m.review_count > 0 ? m.avg_user_stars + '/10 from ' + m.review_count + ' user review' + (m.review_count == 1 ? '' : 's') : 'No user reviews yet'}</span>
         </div>
+        ${session ? `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button onclick="toggleList('watchlist')">${inList.watchlist ? '✓ On watchlist' : '+ Watchlist'}</button>
+          <button onclick="toggleList('favorites')">${inList.favorites ? '♥ Favorited' : '♡ Favorite'}</button></div><p id="listMsg" class="err"></p>` : ''}
         <p>${esc(movieRes.data?.plot || '')}</p>
       </div>
     </div>
     <h3>User reviews</h3>
-    ${revs.length ? revs.map(r => `
-      <div class="review"><b>${esc(r.users?.username || 'Anonymous')}</b> · ${r.stars}/10
-        <span class="mute"> · ${new Date(r.created_at).toLocaleDateString()}</span>
-        <div>${esc(r.body || '')}</div></div>`).join('') : '<p class="mute">Be the first to review this movie.</p>'}
+    ${revs.length ? revs.map(reviewHtml).join('') : '<p class="mute">Be the first to review this movie.</p>'}
     ${form}`;
 }
 
@@ -194,6 +200,65 @@ async function submitReview() {
   }
   await loadMovies();      // refresh averages
   openMovie(currentId);    // refresh reviews
+}
+
+// ---------- Review history ----------
+function reviewHtml(r) {
+  const ups = (r.review_updates || []).slice().sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const d = t => new Date(t).toLocaleDateString();
+  const own = session && r.user_id === session.user.id;
+  const opts = [10,9,8,7,6,5,4,3,2,1].map(n => `<option value="${n}">${n} / 10</option>`).join('');
+  return `<div class="review"><b>${esc(r.users?.username || 'Anonymous')}</b>${ups.length ? ' <span class="mute">updated their rating</span>' : ''}
+    ${ups.map((u, i) => `<div style="margin-top:6px">${i === 0 ? '<b>Now: ' : '<span class="mute">Earlier: '}${u.stars}/10${i === 0 ? '</b>' : '</span>'} <span class="mute">· ${d(u.created_at)}</span><div>${esc(u.reason || '')}</div></div>`).join('')}
+    <div style="margin-top:6px" class="${ups.length ? 'mute' : ''}">${ups.length ? 'Original review: ' : ''}${r.stars}/10 <span class="mute">· ${d(r.created_at)}</span><div>${esc(r.body || '')}</div></div>
+    ${own ? `<button style="margin-top:8px" onclick="document.getElementById('upd${r.review_id}').style.display='block';this.remove()">Update my rating</button>
+      <div id="upd${r.review_id}" style="display:none">
+        <select id="uStars" class="field">${opts}</select>
+        <textarea id="uReason" class="field" rows="2" maxlength="2000" placeholder="Why did your rating change?"></textarea>
+        <p id="uMsg" class="err"></p>
+        <button class="primary" onclick="submitUpdate(${r.review_id})">Save update</button></div>` : ''}</div>`;
+}
+
+async function submitUpdate(reviewId) {
+  const { error } = await db.from('review_updates').insert({
+    review_id: reviewId, stars: Number($('uStars').value), reason: $('uReason').value.trim() || null });
+  if (error) { $('uMsg').textContent = error.message; return; }
+  await loadMovies();
+  openMovie(currentId);
+}
+
+// ---------- Watchlist and favorites ----------
+async function systemLists() {
+  const { data } = await db.from('lists').select('list_id, kind').eq('user_id', session.user.id).in('kind', ['watchlist', 'favorites']);
+  return Object.fromEntries((data || []).map(l => [l.kind, l.list_id]));
+}
+async function listState(movieId) {
+  const ids = await systemLists();
+  if (!Object.keys(ids).length) return { ids };
+  const { data } = await db.from('list_items').select('list_id').eq('movie_id', movieId).in('list_id', Object.values(ids));
+  const have = new Set((data || []).map(i => i.list_id));
+  return { watchlist: have.has(ids.watchlist), favorites: have.has(ids.favorites), ids };
+}
+async function toggleList(kind) {
+  const s = await listState(currentId), listId = s.ids?.[kind];
+  if (!listId) { $('listMsg').textContent = 'Your lists are not set up yet. Run query 20 in Supabase.'; return; }
+  const { error } = await (s[kind]
+    ? db.from('list_items').delete().eq('list_id', listId).eq('movie_id', currentId)
+    : db.from('list_items').insert({ list_id: listId, movie_id: currentId }));
+  if (error) { $('listMsg').textContent = error.message; return; }
+  openMovie(currentId);
+}
+async function openLists() {
+  $('listsBody').innerHTML = '<p class="mute">Loading…</p>';
+  $('listsDlg').showModal();
+  const ids = await systemLists();
+  if (!Object.keys(ids).length) { $('listsBody').innerHTML = '<p class="mute">No lists found yet.</p>'; return; }
+  const { data } = await db.from('list_items').select('list_id, movie_id, added_at').in('list_id', Object.values(ids)).order('added_at', { ascending: false });
+  const block = (title, kind) => {
+    const items = (data || []).filter(i => i.list_id === ids[kind]).map(i => movies.find(m => m.movie_id === i.movie_id)).filter(Boolean);
+    return `<h3>${title}</h3>` + (items.length ? items.map(m => `<div class="review"><a href="#" style="color:var(--accent)" onclick="$('listsDlg').close();openMovie(${m.movie_id});return false">${esc(m.title)}</a> <span class="mute">${year(m.release_date)}</span></div>`).join('') : '<p class="mute">Nothing here yet.</p>');
+  };
+  $('listsBody').innerHTML = block('Watchlist', 'watchlist') + block('Favorites', 'favorites');
 }
 
 // ---------- Login / sign up ----------
@@ -224,7 +289,7 @@ async function doAuth() {
 
 function renderAuth() {
   $('authArea').innerHTML = session
-    ? `<span class="mute">Hi, ${esc(username || 'there')}</span> <button onclick="db.auth.signOut()">Log out</button>`
+    ? `<span class="mute">Hi, ${esc(username || 'there')}</span> <button onclick="openLists()">My lists</button> <button onclick="db.auth.signOut()">Log out</button>`
     : `<button onclick="openAuth('login')">Log in</button> <button class="primary" onclick="openAuth('signup')">Sign up</button>`;
 }
 
@@ -243,7 +308,7 @@ db.auth.onAuthStateChange((_event, s) => {
 });
 
 // Click outside a dialog to close it
-['movieDlg', 'authDlg'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).close(); }));
+['movieDlg', 'authDlg', 'listsDlg'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).close(); }));
 
 renderAuth();
 loadMovies();

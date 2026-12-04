@@ -105,10 +105,11 @@ def parse_int(value):
     return int(value.replace(",", "")) if value else None
 
 
-def get_rotten_tomatoes(data):
+def get_omdb_rating(data, source):
+    """Rotten Tomatoes comes as '91%', Metacritic as '74/100'."""
     for rating in data.get("Ratings", []):
-        if rating["Source"] == "Rotten Tomatoes":
-            return parse_float(rating["Value"].rstrip("%"))
+        if rating["Source"] == source:
+            return parse_float(re.split(r"[%/]", rating["Value"])[0])
     return None
 
 
@@ -149,10 +150,11 @@ def save_movie(cur, data, source_ids):
     # External ratings (one row per source)
     ratings = {
         "IMDb": (parse_float(data.get("imdbRating")), parse_int(data.get("imdbVotes"))),
-        "Rotten Tomatoes": (get_rotten_tomatoes(data), None),
+        "Rotten Tomatoes": (get_omdb_rating(data, "Rotten Tomatoes"), None),
+        "Metacritic": (get_omdb_rating(data, "Metacritic"), None),
     }
     for source_name, (score, votes) in ratings.items():
-        if score is None:
+        if score is None or source_name not in source_ids:
             continue
         cur.execute(
             """
