@@ -71,6 +71,8 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   <button id="aSwitch" onclick="toggleAuth()">Need an account? Sign up</button>
 </dialog>
 
+<dialog id="friendsDlg"><button class="close" onclick="friendsDlg.close()">✕</button><h2 style="margin-top:0">Friends</h2><div id="friendsBody"></div></dialog>
+
 <dialog id="listsDlg"><button class="close" onclick="listsDlg.close()">✕</button><h2 style="margin-top:0">My lists</h2><div id="listsBody"></div></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -261,6 +263,77 @@ async function openLists() {
   $('listsBody').innerHTML = block('Watchlist', 'watchlist') + block('Favorites', 'favorites');
 }
 
+// ---------- Friends ----------
+async function openFriends() {
+  $('friendsDlg').showModal();
+  await renderFriends();
+}
+
+async function renderFriends() {
+  const me = session.user.id;
+  $('friendsBody').innerHTML = '<p class="mute">Loading…</p>';
+  const [fs, feed] = await Promise.all([
+    db.from('friendships').select('requester_id, addressee_id, status'),
+    db.from('friend_feed').select('*').order('last_activity', { ascending: false }).limit(15)
+  ]);
+  const rows = fs.data || [];
+  const other = r => r.requester_id === me ? r.addressee_id : r.requester_id;
+  const ids = [...new Set(rows.map(other))];
+  const names = {};
+  if (ids.length) {
+    const { data } = await db.from('users').select('user_id, username').in('user_id', ids);
+    (data || []).forEach(u => names[u.user_id] = u.username);
+  }
+  const nm = r => esc(names[other(r)] || 'Unknown');
+  const rm = r => `removeFriend('${r.requester_id}','${r.addressee_id}')`;
+  const incoming = rows.filter(r => r.status === 'pending' && r.addressee_id === me);
+  const sent = rows.filter(r => r.status === 'pending' && r.requester_id === me);
+  const friends = rows.filter(r => r.status === 'accepted');
+  const section = (title, list, fn) => `<h3>${title}</h3>` + (list.length ? list.map(fn).join('') : '<p class="mute">None yet.</p>');
+  $('friendsBody').innerHTML = `
+    <h3>Add a friend</h3>
+    <div style="display:flex;gap:8px"><input id="fName" class="field" placeholder="Exact username" style="margin:0">
+      <button class="primary" onclick="sendRequest()">Send request</button></div>
+    <p id="fMsg" class="err"></p>
+    ${section('Requests for you', incoming, r => `<div class="review"><b>${nm(r)}</b>
+      <button class="primary" onclick="acceptFriend('${r.requester_id}')">Accept</button>
+      <button onclick="${rm(r)}">Decline</button></div>`)}
+    ${section('Sent requests', sent, r => `<div class="review">${nm(r)} <span class="mute">pending</span>
+      <button onclick="${rm(r)}">Cancel</button></div>`)}
+    ${section('Friends', friends, r => `<div class="review"><b>${nm(r)}</b>
+      <button onclick="${rm(r)}">Remove</button></div>`)}
+    <h3>Friends' recent reviews</h3>
+    ${(feed.data || []).length ? feed.data.map(f => `<div class="review"><b>${esc(f.username)}</b> rated
+      <a href="#" style="color:var(--accent)" onclick="$('friendsDlg').close();openMovie(${f.movie_id});return false">${esc(f.title)}</a>
+      ${f.current_stars}/10 <span class="mute">· ${new Date(f.last_activity).toLocaleDateString()}</span>
+      <div>${esc(f.original_body || '')}</div></div>`).join('') : '<p class="mute">Nothing yet. Add friends to see what they review.</p>'}`;
+}
+
+async function sendRequest() {
+  const name = $('fName').value.trim(), msg = $('fMsg');
+  if (!name) return;
+  const { data: u } = await db.from('users').select('user_id').eq('username', name).maybeSingle();
+  if (!u) { msg.textContent = 'No user with that exact username.'; return; }
+  if (u.user_id === session.user.id) { msg.textContent = "That's you."; return; }
+  const { error } = await db.from('friendships').insert({ requester_id: session.user.id, addressee_id: u.user_id });
+  if (error) { msg.textContent = error.code === '23505' ? 'You are already friends, or a request is pending (check Requests for you).' : error.message; return; }
+  await renderFriends();
+  $('fMsg').className = 'mute';
+  $('fMsg').textContent = 'Request sent.';
+}
+
+async function acceptFriend(requesterId) {
+  const { error } = await db.from('friendships').update({ status: 'accepted' }).eq('requester_id', requesterId).eq('addressee_id', session.user.id);
+  if (error) { $('fMsg').textContent = error.message; return; }
+  renderFriends();
+}
+
+async function removeFriend(requesterId, addresseeId) {
+  const { error } = await db.from('friendships').delete().eq('requester_id', requesterId).eq('addressee_id', addresseeId);
+  if (error) { $('fMsg').textContent = error.message; return; }
+  renderFriends();
+}
+
 // ---------- Login / sign up ----------
 function openAuth(mode) { authMode = mode; syncAuthDialog(); $('aMsg').textContent = ''; $('movieDlg').close(); $('authDlg').showModal(); }
 function toggleAuth() { authMode = authMode === 'login' ? 'signup' : 'login'; syncAuthDialog(); }
@@ -289,7 +362,7 @@ async function doAuth() {
 
 function renderAuth() {
   $('authArea').innerHTML = session
-    ? `<span class="mute">Hi, ${esc(username || 'there')}</span> <button onclick="openLists()">My lists</button> <button onclick="db.auth.signOut()">Log out</button>`
+    ? `<span class="mute">Hi, ${esc(username || 'there')}</span> <button onclick="openFriends()">Friends</button> <button onclick="openLists()">My lists</button> <button onclick="db.auth.signOut()">Log out</button>`
     : `<button onclick="openAuth('login')">Log in</button> <button class="primary" onclick="openAuth('signup')">Sign up</button>`;
 }
 
@@ -308,7 +381,7 @@ db.auth.onAuthStateChange((_event, s) => {
 });
 
 // Click outside a dialog to close it
-['movieDlg', 'authDlg', 'listsDlg'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).close(); }));
+['movieDlg', 'authDlg', 'listsDlg', 'friendsDlg'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).close(); }));
 
 renderAuth();
 loadMovies();
