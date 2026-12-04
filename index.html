@@ -71,6 +71,8 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   <button id="aSwitch" onclick="toggleAuth()">Need an account? Sign up</button>
 </dialog>
 
+<dialog id="forYouDlg"><button class="close" onclick="forYouDlg.close()">✕</button><h2 style="margin-top:0">Recommended for you</h2><div id="forYouBody"></div></dialog>
+
 <dialog id="friendsDlg"><button class="close" onclick="friendsDlg.close()">✕</button><h2 style="margin-top:0">Friends</h2><div id="friendsBody"></div></dialog>
 
 <dialog id="listsDlg"><button class="close" onclick="listsDlg.close()">✕</button><h2 style="margin-top:0">My lists</h2><div id="listsBody"></div></dialog>
@@ -149,13 +151,18 @@ async function openMovie(id) {
   $('movieBody').innerHTML = '<p class="mute">Loading…</p>';
   if (!$('movieDlg').open) $('movieDlg').showModal();
 
-  const [movieRes, revRes] = await Promise.all([
+  const [movieRes, revRes, simRes] = await Promise.all([
     db.from('movies').select('plot').eq('movie_id', id).single(),
-    db.from('reviews').select('review_id, user_id, stars, body, created_at, users(username), review_updates(stars, reason, created_at)').eq('movie_id', id).order('created_at', { ascending: false })
+    db.from('reviews').select('review_id, user_id, stars, body, created_at, users(username), review_updates(stars, reason, created_at)').eq('movie_id', id).order('created_at', { ascending: false }),
+    db.rpc('similar_movies', { p_movie_id: id, p_limit: 6 })
   ]);
   const revs = revRes.data || [];
   const mine = session && revs.find(r => r.user_id === session.user.id);
   const inList = session ? await listState(id) : {};
+  const sim = (simRes.data || []).map(r => ({ m: movies.find(x => x.movie_id === r.movie_id), r })).filter(x => x.m);
+  const simHtml = sim.length
+    ? `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${sim.map(({ m, r }) => miniCard(m, r.fans_liked > 0 ? `${r.fans_liked} fan${r.fans_liked == 1 ? '' : 's'} liked it too` : `${r.shared_genres} shared genre${r.shared_genres == 1 ? '' : 's'}`)).join('')}</div>`
+    : '<p class="mute">No similar movies found yet.</p>';
   const myLists = session ? ((await db.from('lists').select('list_id, name').eq('user_id', session.user.id).eq('kind', 'custom')).data || []) : [];
 
   const form = (session && mine) ? '' : session
@@ -187,7 +194,9 @@ async function openMovie(id) {
     </div>
     <h3>User reviews</h3>
     ${revs.length ? revs.map(reviewHtml).join('') : '<p class="mute">Be the first to review this movie.</p>'}
-    ${form}`;
+    ${form}
+    <h3>You might also like</h3>
+    ${simHtml}`;
 }
 
 async function submitReview() {
@@ -286,8 +295,24 @@ async function openLists() {
     ${await publicListsHtml(pubRes.data || [])}`;
 }
 
+// ---------- Recommendations ----------
+function miniCard(m, note) {
+  return `<div class="card" onclick="closeAll();openMovie(${m.movie_id})">${posterHtml(m, 'poster')}<div class="info"><b>${esc(m.title)}</b><span class="mute">${esc(note)}</span></div></div>`;
+}
+
+async function openForYou() {
+  $('forYouBody').innerHTML = '<p class="mute">Loading…</p>';
+  $('forYouDlg').showModal();
+  const { data, error } = await db.rpc('recommend_for_me', { p_limit: 12 });
+  if (error) { $('forYouBody').innerHTML = `<p class="err">${esc(error.message)}</p>`; return; }
+  const picks = (data || []).map(r => ({ m: movies.find(x => x.movie_id === r.movie_id), r })).filter(x => x.m);
+  $('forYouBody').innerHTML = picks.length
+    ? `<p class="mute">Based on your favorites, your ratings of 8 or higher, and what your friends liked.</p><div class="grid">${picks.map(({ m, r }) => miniCard(m, r.friends_liked > 0 ? `${r.friends_liked} friend${r.friends_liked == 1 ? '' : 's'} liked it` : 'Matches your taste')).join('')}</div>`
+    : '<p class="mute">Nothing yet. Add a few movies to your favorites or rate some 8 or higher, and picks will appear here.</p>';
+}
+
 // ---------- Custom and public lists ----------
-function closeAll() { ['friendsDlg', 'listsDlg'].forEach(id => $(id).close()); }
+function closeAll() { ['friendsDlg', 'listsDlg', 'forYouDlg'].forEach(id => $(id).close()); }
 
 async function publicListsHtml(listRows) {
   if (!listRows.length) return '<p class="mute">None yet.</p>';
@@ -441,7 +466,7 @@ async function doAuth() {
 
 function renderAuth() {
   $('authArea').innerHTML = session
-    ? `<span class="mute">Hi, ${esc(username || 'there')}</span> <button onclick="openFriends()">Friends</button> <button onclick="openLists()">My lists</button> <button onclick="db.auth.signOut()">Log out</button>`
+    ? `<span class="mute">Hi, ${esc(username || 'there')}</span> <button onclick="openForYou()">For you</button> <button onclick="openFriends()">Friends</button> <button onclick="openLists()">My lists</button> <button onclick="db.auth.signOut()">Log out</button>`
     : `<button onclick="openAuth('login')">Log in</button> <button class="primary" onclick="openAuth('signup')">Sign up</button>`;
 }
 
@@ -460,7 +485,7 @@ db.auth.onAuthStateChange((_event, s) => {
 });
 
 // Click outside a dialog to close it
-['movieDlg', 'authDlg', 'listsDlg', 'friendsDlg'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).close(); }));
+['movieDlg', 'authDlg', 'listsDlg', 'friendsDlg', 'forYouDlg'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)) $(id).close(); }));
 
 renderAuth();
 loadMovies();
