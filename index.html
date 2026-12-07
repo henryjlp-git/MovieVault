@@ -57,7 +57,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 <main>
   <p id="status" class="mute">Loading movies…</p>
   <div id="grid" class="grid"></div>
-  <p><button id="moreBtn" style="display:none" onclick="shown += 120; render()">Show more</button></p>
+   <p style="text-align:center;margin:28px 0 8px"><button id="moreBtn" class="primary" style="display:none;padding:10px 28px" onclick="shown += 120; render()">Show more</button></p>
 </main>
 
 <dialog id="movieDlg"><button class="close" onclick="movieDlg.close()">✕</button><div id="movieBody"></div></dialog>
