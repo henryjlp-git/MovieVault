@@ -1,0 +1,475 @@
+# Run with: python3 import_movies.py movie_list_3b.txt
+# Years in parentheses avoid mix-ups. Lines starting with # are ignored.
+
+# Movies from 2013 to 2025
+# --- 2013 ---
+American Hustle
+Dallas Buyers Club
+Philomena
+Nebraska
+Captain Phillips
+Blue Jasmine
+The Great Gatsby (2013)
+Before Midnight
+Fruitvale Station
+Blue Is the Warmest Colour
+The Act of Killing
+Short Term 12
+Spring Breakers
+Pacific Rim
+Iron Man 3
+Thor: The Dark World
+Man of Steel
+Star Trek Into Darkness
+The Hunger Games: Catching Fire
+Despicable Me 2
+Monsters University
+Stoker
+The Great Beauty
+The Hunt (2012)
+This Is the End
+The World's End
+The Way Way Back
+Now You See Me
+About Time
+The Place Beyond the Pines
+Saving Mr. Banks
+Lone Survivor
+Under the Skin (2013)
+
+# --- 2014 ---
+Nightcrawler
+The Theory of Everything
+Selma
+American Sniper
+Foxcatcher
+Wild (2014)
+Inherent Vice
+How to Train Your Dragon 2
+Dawn of the Planet of the Apes
+Snowpiercer
+Ida
+Leviathan (2014)
+Force Majeure
+Wild Tales
+Locke
+Calvary
+The Raid 2
+Fury (2014)
+Unbroken
+The Fault in Our Stars
+Neighbors (2014)
+22 Jump Street
+What We Do in the Shadows
+Chef (2014)
+Begin Again
+Paddington
+Kingsman: The Secret Service
+Godzilla (2014)
+Mr. Turner
+
+# --- 2015 ---
+Room (2015)
+Carol
+Brooklyn
+Bridge of Spies
+The Big Short
+Star Wars: Episode VII - The Force Awakens
+Straight Outta Compton
+Steve Jobs
+Anomalisa
+Son of Saul
+Amy
+Shaun the Sheep Movie
+Spectre
+Mission: Impossible - Rogue Nation
+Jurassic World
+Avengers: Age of Ultron
+Ant-Man
+Trainwreck
+Spy (2015)
+The Gift (2015)
+Crimson Peak
+The Witch (2015)
+Love & Mercy
+Tangerine
+Mustang (2015)
+Dope
+Me and Earl and the Dying Girl
+The Lobster
+Youth (2015)
+Beasts of No Nation
+Minions
+Cinderella (2015)
+The Good Dinosaur
+Predestination
+The Look of Silence
+
+# --- 2016 ---
+Hell or High Water
+Captain America: Civil War
+Doctor Strange
+Fantastic Beasts and Where to Find Them
+Sing Street
+Hunt for the Wilderpeople
+The Nice Guys
+Don't Breathe
+10 Cloverfield Lane
+Elle (2016)
+Toni Erdmann
+Fences
+Lion (2016)
+Jackie (2016)
+Loving (2016)
+Nocturnal Animals
+Eye in the Sky
+The Jungle Book (2016)
+Sully
+Hail, Caesar!
+Swiss Army Man
+Green Room
+Paterson
+American Honey
+Captain Fantastic
+Everybody Wants Some!!
+Sing (2016)
+
+# --- 2017 ---
+Baby Driver
+Guardians of the Galaxy Vol. 2
+Spider-Man: Homecoming
+Star Wars: Episode VIII - The Last Jedi
+Beauty and the Beast (2017)
+It (2017)
+A Ghost Story
+The Florida Project
+I, Tonya
+The Disaster Artist
+The Post
+Mudbound
+Molly's Game
+The Big Sick
+Good Time
+The Square (2017)
+Faces Places
+Loveless
+A Fantastic Woman
+The Killing of a Sacred Deer
+mother!
+Okja
+Atomic Blonde
+War for the Planet of the Apes
+The Lego Batman Movie
+Paddington 2
+Wind River
+Logan Lucky
+Jumanji: Welcome to the Jungle
+Girls Trip
+
+# --- 2018 ---
+BlacKkKlansman
+The Favourite
+Green Book
+Vice (2018)
+Incredibles 2
+Sorry to Bother You
+First Reformed
+Eighth Grade
+Cold War (2018)
+Won't You Be My Neighbor?
+Minding the Gap
+Free Solo
+RBG
+Searching (2018)
+Annihilation
+Ready Player One
+Ant-Man and the Wasp
+Aquaman
+Isle of Dogs
+Can You Ever Forgive Me?
+Leave No Trace
+If Beale Street Could Talk
+First Man
+The Ballad of Buster Scruggs
+Bad Times at the El Royale
+Widows (2018)
+Mandy (2018)
+Suspiria (2018)
+Upgrade (2018)
+Game Night
+Love, Simon
+To All the Boys I've Loved Before
+
+# --- 2019 ---
+Jojo Rabbit
+Portrait of a Lady on Fire
+Uncut Gems
+The Lighthouse
+Midsommar
+Us (2019)
+Toy Story 4
+Frozen II
+Spider-Man: Far From Home
+Captain Marvel
+Pain and Glory
+Honeyland
+Apollo 11
+The Farewell
+Waves (2019)
+Ad Astra
+Doctor Sleep
+John Wick: Chapter 3 - Parabellum
+Dolemite Is My Name
+Atlantics
+Bacurau
+Les Misérables (2019)
+Hustlers
+I Lost My Body
+How to Train Your Dragon: The Hidden World
+Dark Waters
+The Two Popes
+Bombshell (2019)
+Queen & Slim
+Fighting with My Family
+Yesterday (2019)
+
+# --- 2020 ---
+Promising Young Woman
+Sound of Metal
+The Trial of the Chicago 7
+Mank
+One Night in Miami
+Judas and the Black Messiah
+Ma Rainey's Black Bottom
+The Father (2020)
+Da 5 Bloods
+Palm Springs
+Borat Subsequent Moviefilm
+Onward
+Bad Boys for Life
+Emma. (2020)
+The Invisible Man (2020)
+Wolfwalkers
+Another Round
+Collective
+Never Rarely Sometimes Always
+First Cow
+The Vast of Night
+Possessor
+The Half of It
+Greyhound
+Hamilton (2020)
+Shiva Baby
+Relic
+Crip Camp
+Dick Johnson Is Dead
+My Octopus Teacher
+Pieces of a Woman
+The Platform
+Extraction (2020)
+The Old Guard
+Enola Holmes
+
+# --- 2021 ---
+The Power of the Dog
+Belfast
+West Side Story (2021)
+King Richard
+Don't Look Up
+Tick, Tick... Boom!
+The Tragedy of Macbeth
+Spencer
+Being the Ricardos
+Nightmare Alley (2021)
+The Green Knight
+Pig (2021)
+Summer of Soul
+Flee
+Raya and the Last Dragon
+The Mitchells vs. the Machines
+Shang-Chi and the Legend of the Ten Rings
+Eternals
+Black Widow (2021)
+No Time to Die
+A Quiet Place Part II
+Free Guy
+The Suicide Squad
+Godzilla vs. Kong
+Last Night in Soho
+Titane
+The Worst Person in the World
+Compartment No. 6
+Petite Maman
+Annette
+The Lost Daughter
+Passing (2021)
+Cruella
+In the Heights
+The French Dispatch
+Ghostbusters: Afterlife
+
+# --- 2022 ---
+Avatar: The Way of Water
+The Banshees of Inisherin
+Tár
+The Fabelmans
+Elvis (2022)
+Triangle of Sadness
+All Quiet on the Western Front (2022)
+Women Talking
+Aftersun
+RRR
+Glass Onion: A Knives Out Mystery
+Decision to Leave
+The Batman (2022)
+Black Panther: Wakanda Forever
+Nope
+Guillermo del Toro's Pinocchio
+Marcel the Shell with Shoes On
+Barbarian (2022)
+X (2022)
+Pearl (2022)
+The Menu (2022)
+Bones and All
+Emily the Criminal
+Fire of Love
+Navalny
+All That Breathes
+Moonage Daydream
+Argentina, 1985
+Close (2022)
+EO
+Living (2022)
+The Whale (2022)
+Causeway
+Till (2022)
+Armageddon Time
+Babylon (2022)
+The Northman
+Prey (2022)
+Weird: The Al Yankovic Story
+Mad God
+Cha Cha Real Smooth
+
+# --- 2023 ---
+American Fiction
+Maestro (2023)
+Saltburn
+May December
+The Boy and the Heron
+The Super Mario Bros. Movie
+Guardians of the Galaxy Vol. 3
+John Wick: Chapter 4
+Mission: Impossible - Dead Reckoning Part One
+Indiana Jones and the Dial of Destiny
+Wonka (2023)
+Godzilla Minus One
+The Creator (2023)
+Napoleon (2023)
+Ferrari (2023)
+Priscilla
+Air (2023)
+Beau Is Afraid
+Talk to Me (2022)
+Evil Dead Rise
+Theater Camp
+Fallen Leaves
+Perfect Days
+Society of the Snow
+All of Us Strangers
+Monster (2023)
+The Iron Claw
+Asteroid City
+Are You There God? It's Me, Margaret.
+Bottoms
+Dream Scenario
+Passages (2023)
+Nimona
+Robot Dreams
+Elemental
+
+# --- 2024 ---
+A Complete Unknown
+Wicked (2024)
+Gladiator II
+Nosferatu (2024)
+Emilia Pérez
+A Real Pain
+Sing Sing
+I'm Still Here (2024)
+Flow (2024)
+The Wild Robot
+Moana 2
+Mufasa: The Lion King
+Sonic the Hedgehog 3
+Alien: Romulus
+Furiosa: A Mad Max Saga
+Beetlejuice Beetlejuice
+Joker: Folie à Deux
+Longlegs
+Dìdi
+The Apprentice (2024)
+Nickel Boys
+Queer (2024)
+Babygirl (2024)
+Heretic (2024)
+The Fall Guy
+Kingdom of the Planet of the Apes
+Twisters
+Despicable Me 4
+Love Lies Bleeding
+Problemista
+Hit Man
+Immaculate
+Late Night with the Devil
+Monkey Man
+Rebel Ridge
+Thelma (2024)
+Kung Fu Panda 4
+The Bikeriders
+A Different Man
+I Saw the TV Glow
+Memoir of a Snail
+Wallace & Gromit: Vengeance Most Fowl
+September 5
+Maria (2024)
+Better Man
+
+# --- 2025 ---
+Sinners (2025)
+Superman (2025)
+One Battle After Another
+KPop Demon Hunters
+Weapons (2025)
+Wicked: For Good
+Zootopia 2
+F1 (2025)
+Frankenstein (2025)
+Hamnet
+Marty Supreme
+Avatar: Fire and Ash
+Thunderbolts*
+The Fantastic Four: First Steps
+Mission: Impossible - The Final Reckoning
+Jurassic World Rebirth
+How to Train Your Dragon (2025)
+Lilo & Stitch (2025)
+A Minecraft Movie
+Mickey 17
+Black Bag
+Companion (2025)
+Novocaine
+Warfare (2025)
+Materialists
+28 Years Later
+Bugonia
+Train Dreams
+Sentimental Value
+Eddington
+The Naked Gun (2025)
+Final Destination Bloodlines
+Ballerina (2025)
+The Monkey (2025)
+Sirāt
+It Was Just an Accident
+The Secret Agent (2025)

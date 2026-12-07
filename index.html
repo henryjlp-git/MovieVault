@@ -46,6 +46,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   <select id="sort">
     <option value="imdb">Sort: IMDb rating</option>
     <option value="rt">Sort: Rotten Tomatoes</option>
+    <option value="meta">Sort: Metacritic</option>
     <option value="users">Sort: User rating</option>
     <option value="new">Sort: Newest</option>
     <option value="runtime">Sort: Longest runtime</option>
@@ -56,6 +57,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 <main>
   <p id="status" class="mute">Loading movies…</p>
   <div id="grid" class="grid"></div>
+  <p><button id="moreBtn" style="display:none" onclick="shown += 120; render()">Show more</button></p>
 </main>
 
 <dialog id="movieDlg"><button class="close" onclick="movieDlg.close()">✕</button><div id="movieBody"></div></dialog>
@@ -87,7 +89,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = id => document.getElementById(id);
-let movies = [], session = null, username = null, authMode = 'login', currentId = null;
+let movies = [], session = null, username = null, authMode = 'login', currentId = null, shown = 120;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https?:\/\//.test(u || '') ? esc(u) : '';
@@ -98,8 +100,14 @@ const posterHtml = (m, cls) => m.poster_url && safeUrl(m.poster_url)
 
 // ---------- Movie list ----------
 async function loadMovies() {
-  const { data, error } = await db.from('movie_summary').select('*').limit(1000);
-  if (error) { $('status').innerHTML = `<span class="err">Could not load movies: ${esc(error.message)}</span>`; return; }
+  let data = [], from = 0;
+  while (true) {   // the API returns at most 1,000 rows per request, so fetch in pages
+    const res = await db.from('movie_summary').select('*').order('movie_id').range(from, from + 999);
+    if (res.error) { $('status').innerHTML = `<span class="err">Could not load movies: ${esc(res.error.message)}</span>`; return; }
+    data = data.concat(res.data);
+    if (res.data.length < 1000) break;
+    from += 1000;
+  }
   movies = data;
   const genres = [...new Set(movies.flatMap(m => (m.genres || '').split(', ').filter(Boolean)))].sort();
   const keep = $('genre').value;
@@ -111,6 +119,7 @@ async function loadMovies() {
 const sorters = {
   imdb: (a, b) => (b.imdb_score ?? -1) - (a.imdb_score ?? -1),
   rt: (a, b) => (b.rt_score ?? -1) - (a.rt_score ?? -1),
+  meta: (a, b) => (b.meta_score ?? -1) - (a.meta_score ?? -1),
   users: (a, b) => (b.avg_user_stars ?? -1) - (a.avg_user_stars ?? -1),
   new: (a, b) => (b.release_date || '').localeCompare(a.release_date || ''),
   runtime: (a, b) => (b.runtime_min ?? 0) - (a.runtime_min ?? 0),
@@ -123,7 +132,8 @@ function render() {
     .filter(m => m.title.toLowerCase().includes(q) && (!g || (m.genres || '').split(', ').includes(g)))
     .sort(sorters[$('sort').value]);
   $('status').textContent = list.length ? `${list.length} movie${list.length === 1 ? '' : 's'}` : 'No movies match your search.';
-  $('grid').innerHTML = list.map(m => `
+  $('moreBtn').style.display = list.length > shown ? 'inline-block' : 'none';
+  $('grid').innerHTML = list.slice(0, shown).map(m => `
     <div class="card" data-id="${m.movie_id}">
       ${posterHtml(m, 'poster')}
       <div class="info">
@@ -132,6 +142,7 @@ function render() {
         <div class="badges">
           ${m.imdb_score != null ? `<span class="badge">⭐ ${m.imdb_score}</span>` : ''}
           ${m.rt_score != null ? `<span class="badge">🍅 ${m.rt_score}%</span>` : ''}
+          ${m.meta_score != null ? `<span class="badge">MC ${m.meta_score}</span>` : ''}
           ${m.review_count > 0 ? `<span class="badge">👥 ${m.avg_user_stars}/10</span>` : ''}
         </div>
       </div>
@@ -142,7 +153,7 @@ $('grid').addEventListener('click', e => {
   const card = e.target.closest('.card');
   if (card) openMovie(Number(card.dataset.id));
 });
-['search', 'genre', 'sort'].forEach(id => $(id).addEventListener('input', render));
+['search', 'genre', 'sort'].forEach(id => $(id).addEventListener('input', () => { shown = 120; render(); }));
 
 // ---------- Movie detail and reviews ----------
 async function openMovie(id) {

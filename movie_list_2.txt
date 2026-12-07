@@ -1,0 +1,389 @@
+# Second batch of movies. Run with: python3 import_movies.py movie_list_2.txt
+# Titles with years avoid mix-ups with remakes. Lines starting with # are ignored.
+
+# --- Classics ---
+Sunset Boulevard
+Some Like It Hot
+Rear Window
+North by Northwest
+The Third Man
+Double Indemnity
+It's a Wonderful Life
+Gone with the Wind
+On the Waterfront
+Lawrence of Arabia
+The Bridge on the River Kwai
+Ben-Hur (1959)
+Dr. Strangelove
+2001: A Space Odyssey
+A Clockwork Orange
+One Flew Over the Cuckoo's Nest
+Chinatown
+The Godfather Part II
+Network
+Annie Hall
+Raging Bull
+The Deer Hunter
+Full Metal Jacket
+Platoon
+12 Angry Men
+The Great Dictator
+Modern Times
+City Lights
+Metropolis (1927)
+Nosferatu (1922)
+The Seventh Seal
+Persona (1966)
+La Dolce Vita
+Bicycle Thieves
+Breathless (1960)
+The 400 Blows
+Ikiru
+Yojimbo
+Tokyo Story
+Ran
+West Side Story (1961)
+The Sound of Music
+Grease
+Dirty Dancing
+
+# --- Crime, thriller, drama ---
+Fargo
+The Big Lebowski
+Reservoir Dogs
+Jackie Brown
+Kill Bill: Vol. 1
+Django Unchained
+Inglourious Basterds
+Once Upon a Time in Hollywood
+The Hateful Eight
+Casino
+The Wolf of Wall Street
+Shutter Island
+Gangs of New York
+Hugo
+The Irishman
+Silence (2016)
+The Social Network
+The Girl with the Dragon Tattoo (2011)
+Sicario
+Enemy
+Incendies
+Boogie Nights
+Magnolia
+Punch-Drunk Love
+Phantom Thread
+Licorice Pizza
+Raising Arizona
+Miller's Crossing
+Barton Fink
+O Brother, Where Art Thou?
+A Serious Man
+True Grit (2010)
+Inside Llewyn Davis
+Burn After Reading
+Eternal Sunshine of the Spotless Mind
+Being John Malkovich
+Her
+Lost in Translation
+American Beauty
+Requiem for a Dream
+Black Swan
+The Wrestler
+Birdman
+Boyhood
+Moneyball
+Spotlight
+Argo
+12 Years a Slave
+The Revenant
+Joker (2019)
+Nomadland
+Minari
+CODA
+The Shape of Water
+Three Billboards Outside Ebbing, Missouri
+Lady Bird
+Little Women (2019)
+Marriage Story
+Manchester by the Sea
+Call Me by Your Name
+Brokeback Mountain
+Good Will Hunting
+Dead Poets Society
+The Green Mile
+A Beautiful Mind
+Braveheart
+The Pianist
+Rain Man
+Scarface (1983)
+Leon: The Professional
+Training Day
+Million Dollar Baby
+Mystic River
+Gran Torino
+Unforgiven
+American History X
+Catch Me If You Can
+The Usual Suspects
+L.A. Confidential
+Donnie Darko
+Trainspotting
+Snatch
+Lock, Stock and Two Smoking Barrels
+Rush
+Ford v Ferrari
+1917
+Hacksaw Ridge
+Black Hawk Down
+Glory
+The Last Samurai
+Lincoln
+Hidden Figures
+Apollo 13
+The Imitation Game
+The King's Speech
+Darkest Hour
+
+# --- Sci-fi and fantasy ---
+Batman Begins
+The Dark Knight Rises
+Dunkirk
+Tenet
+Dune: Part Two (2024)
+The Truman Show
+Gattaca
+Minority Report
+Children of Men
+Ex Machina
+Looper
+Edge of Tomorrow
+District 9
+Moon
+Gravity
+The Martian
+Contact
+Close Encounters of the Third Kind
+The Terminator
+Aliens (1986)
+Predator (1987)
+RoboCop (1987)
+Total Recall (1990)
+The Thing (1982)
+Star Wars: Episode VI - Return of the Jedi
+Rogue One: A Star Wars Story
+Star Trek (2009)
+The Lord of the Rings: The Two Towers
+Harry Potter and the Prisoner of Azkaban
+Harry Potter and the Deathly Hallows: Part 2
+The Hunger Games
+V for Vendetta
+Watchmen (2009)
+Akira
+Ghost in the Shell (1995)
+Perfect Blue
+Paprika
+
+# --- Horror ---
+The Shining
+Halloween (1978)
+A Nightmare on Elm Street (1984)
+The Exorcist
+Rosemary's Baby
+Hereditary
+A Quiet Place
+It Follows
+The Babadook
+Scream (1996)
+The Conjuring
+
+# --- Action and adventure ---
+Mad Max 2: The Road Warrior
+The Bourne Identity
+The Bourne Ultimatum
+Casino Royale (2006)
+Skyfall
+Goldfinger
+Mission: Impossible - Fallout
+John Wick
+Indiana Jones and the Last Crusade
+Pirates of the Caribbean: The Curse of the Black Pearl
+Top Gun (1986)
+Top Gun: Maverick
+Speed
+Point Break (1991)
+Lethal Weapon
+True Lies
+Crouching Tiger, Hidden Dragon
+Hero (2002)
+The Raid
+Ip Man
+Enter the Dragon
+
+# --- Superheroes ---
+Iron Man
+Captain America: The Winter Soldier
+Guardians of the Galaxy
+Thor: Ragnarok
+Avengers: Infinity War
+Avengers: Endgame
+Spider-Man 2 (2004)
+Spider-Man: No Way Home
+Deadpool
+Logan
+X-Men: Days of Future Past
+Wonder Woman (2017)
+The Incredibles
+
+# --- Animation ---
+Toy Story 3
+Monsters, Inc.
+Ratatouille
+Coco
+Soul (2020)
+Zootopia
+Frozen (2013)
+Moana
+Encanto
+Beauty and the Beast (1991)
+Aladdin (1992)
+The Little Mermaid (1989)
+Shrek
+Shrek 2
+How to Train Your Dragon
+Kung Fu Panda
+Coraline
+Kubo and the Two Strings
+Klaus
+The Iron Giant
+Finding Dory
+The Nightmare Before Christmas
+Chicken Run
+The Lego Movie
+Big Hero 6
+Wreck-It Ralph
+Tangled
+Turning Red
+Luca
+Puss in Boots: The Last Wish
+Spider-Man: Across the Spider-Verse
+Inside Out 2
+Grave of the Fireflies
+Howl's Moving Castle
+Kiki's Delivery Service
+Castle in the Sky
+Ponyo
+The Wind Rises
+Your Name.
+
+# --- Comedy and romance ---
+Bridesmaids
+The Hangover
+Step Brothers
+Dumb and Dumber
+Ace Ventura: Pet Detective
+The Mask (1994)
+Caddyshack
+Animal House
+Blazing Saddles
+Young Frankenstein
+Spaceballs
+This Is Spinal Tap
+Wayne's World
+Zoolander
+Dodgeball: A True Underdog Story
+Napoleon Dynamite
+Juno
+Little Miss Sunshine
+Easy A
+Clueless
+Legally Blonde
+10 Things I Hate About You
+Pitch Perfect
+Booksmart
+Pineapple Express
+Borat
+Tropic Thunder
+Ghostbusters (1984)
+Beetlejuice
+Home Alone
+Elf
+Planes, Trains and Automobiles
+The Naked Gun
+Monty Python's Life of Brian
+A Fish Called Wanda
+Four Weddings and a Funeral
+Notting Hill
+When Harry Met Sally...
+Pretty Woman
+Sleepless in Seattle
+Love Actually
+Crazy Rich Asians
+Crazy, Stupid, Love.
+The Notebook
+(500) Days of Summer
+Silver Linings Playbook
+Midnight in Paris
+Mamma Mia!
+Moulin Rouge!
+
+# --- Music and sports ---
+Chicago
+Les Miserables (2012)
+The Greatest Showman
+Bohemian Rhapsody
+Rocketman
+Walk the Line
+Ray
+A Star Is Born (2018)
+Remember the Titans
+Field of Dreams
+The Sandlot
+Hoosiers
+Rudy
+Jerry Maguire
+Creed
+
+# --- Westerns ---
+The Good, the Bad and the Ugly
+Once Upon a Time in the West
+A Fistful of Dollars
+High Noon
+Shane
+The Searchers
+Butch Cassidy and the Sundance Kid
+Tombstone
+3:10 to Yuma (2007)
+
+# --- International ---
+Train to Busan
+The Handmaiden
+Memories of Murder
+Burning (2018)
+Shoplifters
+Drive My Car
+Roma (2018)
+Y Tu Mama Tambien
+Amores Perros
+The Intouchables
+Run Lola Run
+Das Boot
+Downfall
+The Lives of Others
+A Separation
+Persepolis
+
+# --- Recent ---
+Past Lives
+The Holdovers
+Poor Things
+Anatomy of a Fall
+The Zone of Interest
+Killers of the Flower Moon
+Challengers
+Anora
+The Brutalist
+Deadpool & Wolverine
+Civil War (2024)
+Conclave
+The Substance

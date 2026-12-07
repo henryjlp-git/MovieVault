@@ -1,0 +1,223 @@
+# Run with: python3 import_movies.py movie_list_3a.txt
+# Years in parentheses avoid mix-ups. Lines starting with # are ignored.
+
+# Movies from 2000 to 2012
+# --- 2000 ---
+Almost Famous
+High Fidelity
+Billy Elliot
+Traffic (2000)
+Erin Brockovich
+Cast Away
+American Psycho
+Meet the Parents
+X-Men (2000)
+Battle Royale
+In the Mood for Love
+Unbreakable
+Pitch Black
+
+# --- 2001 ---
+Mulholland Drive
+The Royal Tenenbaums
+Ocean's Eleven (2001)
+The Fast and the Furious
+Bridget Jones's Diary
+The Others
+Vanilla Sky
+
+# --- 2002 ---
+Spider-Man (2002)
+28 Days Later
+Road to Perdition
+Adaptation.
+The Hours
+Signs
+Insomnia (2002)
+Infernal Affairs
+My Big Fat Greek Wedding
+8 Mile
+The Ring
+Ice Age
+Harry Potter and the Chamber of Secrets
+
+# --- 2003 ---
+Big Fish
+School of Rock
+Master and Commander: The Far Side of the World
+Monster (2003)
+The Matrix Reloaded
+The Matrix Revolutions
+Old School
+Bruce Almighty
+Holes
+
+# --- 2004 ---
+Hotel Rwanda
+Sideways
+Collateral
+The Aviator
+Before Sunset
+Kill Bill: Vol. 2
+Team America: World Police
+House of Flying Daggers
+Dawn of the Dead (2004)
+The Passion of the Christ
+50 First Dates
+Saw (2004)
+The Bourne Supremacy
+Man on Fire (2004)
+Hellboy
+Crash (2004)
+
+# --- 2005 ---
+Sin City
+Serenity (2005)
+Kingdom of Heaven
+Mr. & Mrs. Smith
+War of the Worlds (2005)
+Wedding Crashers
+The 40-Year-Old Virgin
+Pride & Prejudice (2005)
+Lord of War
+A History of Violence
+Charlie and the Chocolate Factory
+King Kong (2005)
+Corpse Bride
+Madagascar
+The Chronicles of Narnia: The Lion, the Witch and the Wardrobe
+Harry Potter and the Goblet of Fire
+
+# --- 2006 ---
+Pirates of the Caribbean: Dead Man's Chest
+Blood Diamond
+Apocalypto
+The Devil Wears Prada
+Inside Man
+Cars
+Happy Feet
+Babel
+The Pursuit of Happyness
+Stranger than Fiction
+Idiocracy
+Talladega Nights: The Ballad of Ricky Bobby
+Rocky Balboa
+
+# --- 2007 ---
+Into the Wild
+Atonement
+American Gangster
+Eastern Promises
+Sweeney Todd: The Demon Barber of Fleet Street
+Knocked Up
+Transformers (2007)
+300
+I Am Legend
+Enchanted
+Stardust
+The Simpsons Movie
+28 Weeks Later
+The Mist
+The Orphanage
+
+# --- 2008 ---
+Slumdog Millionaire
+Let the Right One In
+In Bruges
+The Curious Case of Benjamin Button
+The Hurt Locker
+Cloverfield
+Revolutionary Road
+The Reader
+Taken (2008)
+Forgetting Sarah Marshall
+Role Models
+
+# --- 2009 ---
+Precious
+An Education
+Up in the Air
+Fantastic Mr. Fox
+The Princess and the Frog
+Where the Wild Things Are
+Zombieland
+Sherlock Holmes (2009)
+Drag Me to Hell
+The Cove
+Paranormal Activity
+The Blind Side
+Julie & Julia
+Cloudy with a Chance of Meatballs
+I Love You, Man
+
+# --- 2010 ---
+127 Hours
+Winter's Bone
+The Fighter
+Despicable Me
+Scott Pilgrim vs. the World
+Kick-Ass
+Iron Man 2
+The Town
+Blue Valentine
+I Saw the Devil
+Tron: Legacy
+Harry Potter and the Deathly Hallows: Part 1
+Megamind
+Get Him to the Greek
+
+# --- 2011 ---
+Drive (2011)
+The Artist
+The Descendants
+Warrior (2011)
+The Tree of Life
+Rise of the Planet of the Apes
+Super 8
+Source Code
+50/50
+The Help
+War Horse
+The Adventures of Tintin
+Rango
+Kung Fu Panda 2
+Captain America: The First Avenger
+Thor
+X-Men: First Class
+Mission: Impossible - Ghost Protocol
+Contagion
+Attack the Block
+Fast Five
+Horrible Bosses
+
+# --- 2012 ---
+Life of Pi
+Zero Dark Thirty
+Beasts of the Southern Wild
+The Cabin in the Woods
+Prometheus
+Brave
+Ted
+21 Jump Street
+Magic Mike
+Searching for Sugar Man
+Amour
+The Master
+Holy Motors
+Cloud Atlas
+The Hobbit: An Unexpected Journey
+Flight (2012)
+Seven Psychopaths
+Killing Them Softly
+End of Watch
+The Impossible
+Frankenweenie
+ParaNorman
+Ruby Sparks
+Safety Not Guaranteed
+Bernie
+Mud (2012)
+Dredd
+Rise of the Guardians
+Sinister
+Chronicle
