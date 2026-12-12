@@ -10,7 +10,7 @@ The project has three parts: a Python import script that loads movie data from t
 
 Live app: [[GitHub Pages link](https://henryjlp-git.github.io/MovieVault/)]
 
-Project website: [[Weebly link](https://sites.google.com/view/movievaultproject/product-overview-instruction?authuser=0)]
+Project website: [[Google Sites link](https://sites.google.com/view/movievaultproject/product-overview-instruction?authuser=0)]
 
 ## Features
 
